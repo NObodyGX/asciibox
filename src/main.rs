@@ -1,68 +1,17 @@
-mod application;
-mod config;
-mod core;
-mod gui;
-mod ui_utils;
-mod utils;
+pub mod app;
+pub mod handler;
+pub mod utils;
 
-use core::AppSettings;
+use app::AsciiboxApp;
+use cpui::{FontSpec, Options};
 
-use application::BasicApplication;
-use gettextrs::LocaleCategory;
-use gtk::prelude::*;
-use gtk::{gio, glib};
-use rust_embed::Embed;
-
-#[derive(Embed)]
-#[folder = "data/bin"]
-struct Asset;
-
-use config::{APP_ID, APP_NAME, PKGDATA_DIR};
-
-fn init_resource() -> bool {
-    let res_name = format!("{}.gresource", APP_NAME);
-    let res_name = &res_name;
-    let resource = if Asset::get(res_name).is_some() {
-        let emfile = Asset::get(res_name).unwrap();
-        let emdata = emfile.data.into_owned();
-        let data = glib::Bytes::from_owned(emdata);
-        gio::Resource::from_data(&data).unwrap()
-    } else {
-        gio::Resource::load(PKGDATA_DIR.to_owned() + "/" + res_name).unwrap()
-    };
-    gio::resources_register(&resource);
-    return true;
-}
-
-fn init_i18n() {
-    let settings = AppSettings::get();
-
-    gettextrs::setlocale(LocaleCategory::LcAll, settings.general.lang.as_str());
-    gettextrs::bind_textdomain_codeset(config::APP_NAME, "utf-8")
-        .expect("Unable to bind utf-8 codeset");
-    gettextrs::bindtextdomain(config::APP_NAME, config::LOCALE_DIR)
-        .expect("Unable to bind the text domain");
-    gettextrs::textdomain(config::APP_NAME).expect("Unable to switch to the text domain");
-}
-
-fn main() -> glib::ExitCode {
-    env_logger::init();
-    gtk::init().expect("can not init gtk");
-
-    init_resource();
-    init_i18n();
-
-    let app = BasicApplication::new(APP_ID, &gio::ApplicationFlags::empty());
-
-    app.connect_startup(|app| {
-        setup_shortcuts(app);
-    });
-
-    app.run()
-}
-
-fn setup_shortcuts(app: &BasicApplication) {
-    app.set_accels_for_action("app.quit", &["<Ctrl>q"]);
-    app.set_accels_for_action("app.show-shortcuts", &["<Ctrl>h"]);
-    app.set_accels_for_action("win.execute-transform", &["<Ctrl>r"]);
+fn main() -> Result<(), cpui::Error> {
+    cpui::run(
+        Options::new("asciibox")
+            .size(1200, 600)
+            .min_size(300, 200)
+            .mono_font(FontSpec::Name("LXGW WenKai Mono".into()))
+            .font(FontSpec::Name("LXGW WenKai Mono".into())),
+        AsciiboxApp::default(),
+    )
 }

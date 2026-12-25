@@ -1,29 +1,25 @@
 [package]
 name = "asciibox"
-version = "1.0.0"
-authors = ["nobodygx"]
+version = "0.1.0"
 edition = "2024"
-homepage = "https://github.com/nobodygx/asciibox"
-repository = "https://github.com/nobodygx/asciibox"
 
 [dependencies]
-adw = { version = "0.9.1", package = "libadwaita", features = ["v1_5"] }
-base64 = "0.22.1"
-env_logger = "0.11.10"
-gettext-rs = { version = "0.7.7", features = ["gettext-system"] }
-gtk = { version = "0.11.2", package = "gtk4", features = ["v4_12"] }
-homedir = "0.3.5"
-indexmap = "2.13.1"
-log = "0.4.29"
-petgraph = "0.8.3"
-ratatui = "0.30.0"
-rust-embed = "8.11.0"
-serde = { version = "1.0.228", features = ["derive"] }
-sourceview = {package = "sourceview5", version = "0.11.0", features = ["gtk_v4_12"] }
-svgbob = "0.7.6"
-toml = "1.1.2+spec-1.1.0"
-webkit = {package = "webkit6", version = "0.6.1"}
-
+cpui = { version = "0.4.3", features = ["jpeg", "png", "i18n"] }
+d2-little = "0.7.1-1"
+log = "0.4.35"
+resvg = "0.51.0"
+toml = "1.2.3"
 
 [build-dependencies]
-glib-build-tools = "0.22.0"
+embed-resource = "1.4"
+
+[profile.release]
+strip = true        # 剥离调试符号，通常能减 40%-60%
+lto = true          # 链接时优化，跨 crate 消除死代码
+codegen-units = 1   # 单编译单元，优化更彻底
+panic = "abort"     # 去掉 unwind 表，体积再减一点
+opt-level = "z"     # 优先优化体积而非速度
+
+
+[profile.dev.package."*"]
+opt-level = 2
