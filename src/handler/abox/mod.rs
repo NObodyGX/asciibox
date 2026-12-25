@@ -1,3 +1,3 @@
 mod d2;
 
-pub use d2::transform_d2_svg;
+pub use d2::{FontConfig, d2_to_png_bytes};

@@ -1,15 +1,80 @@
-use d2_little;
+use std::fs;
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use tempfile::Builder;
 
-/// 将 D2 源码转换为 SVG 字符串
+/// 字体配置
+#[derive(Debug, Clone)]
+pub struct FontConfig {
+    pub regular: PathBuf,
+    pub bold: PathBuf,
+    pub italic: PathBuf,
+    pub semibold: PathBuf,
+}
+
+impl FontConfig {
+    pub fn from_dir(dir: impl AsRef<Path>) -> Self {
+        let dir = dir.as_ref();
+        Self {
+            regular: dir.join("MapleMono_NF_CN_Regular.ttf"),
+            bold: dir.join("MapleMono_NF_CN_Bold.ttf"),
+            italic: dir.join("MapleMono_NF_CN_Italic.ttf"),
+            semibold: dir.join("MapleMono_NF_CN_SemiBold.ttf"),
+        }
+    }
+}
+
+/// 将 D2 代码渲染为 PNG 字节流（内存中返回，不落盘）
 ///
-/// # 参数
-/// - `d2_source`: D2 图描述源码，如 `"a -> b"`
-///
-/// # 返回
-/// - `Ok(String)`: 生成的 SVG 字符串
-/// - `Err(...)`: 解析或渲染失败时返回底层错误
-pub fn transform_d2_svg(d2_source: String) -> Result<String, Box<dyn std::error::Error>> {
-    let svg_bytes: Vec<u8> = d2_little::d2_to_svg(&d2_source)?;
-    let svg_string = String::from_utf8(svg_bytes)?;
-    Ok(svg_string)
+/// - `code`: D2 源码字符串
+/// - `fonts`: 可选自定义字体
+/// - 返回 `Vec<u8>`，即 PNG 图片的完整二进制数据
+pub fn d2_to_png_bytes(
+    code: &str,
+    fonts: Option<&FontConfig>,
+) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
+    let tmp = Builder::new().prefix("d2_").suffix(".png").tempfile()?;
+    let path = tmp.path().to_path_buf();
+
+    render_to_file(code, &path, fonts)?;
+
+    // NamedTempFile drop 时会自动删除文件
+    Ok(fs::read(&path)?)
+}
+
+fn render_to_file(
+    code: &str,
+    output: &Path,
+    fonts: Option<&FontConfig>,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let mut cmd = Command::new("d2");
+    cmd.arg("-");
+
+    if let Some(f) = fonts {
+        for path in [&f.regular, &f.bold, &f.italic, &f.semibold] {
+            if !path.exists() {
+                return Err(format!("字体文件不存在: {}", path.display()).into());
+            }
+        }
+        cmd.arg(format!("--font-regular={}", f.regular.display()));
+        cmd.arg(format!("--font-bold={}", f.bold.display()));
+        cmd.arg(format!("--font-italic={}", f.italic.display()));
+        cmd.arg(format!("--font-semibold={}", f.semibold.display()));
+    }
+
+    cmd.arg(output).stdin(Stdio::piped());
+
+    let mut child = cmd.spawn()?;
+    child
+        .stdin
+        .as_mut()
+        .ok_or("无法打开子进程 stdin")?
+        .write_all(code.as_bytes())?;
+
+    let status = child.wait()?;
+    if !status.success() {
+        return Err(format!("d2 渲染失败，退出状态: {status}").into());
+    }
+    Ok(())
 }
