@@ -23,3 +23,5 @@ data/bin/
 test
 *.mo
 output.svg
+
+ref/
