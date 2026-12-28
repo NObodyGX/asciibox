@@ -1,5 +1,5 @@
 use crate::handler::abox::{FontConfig, d2_to_png_bytes, d2_to_svg_bytes};
-use cpui::{Bitmap, Color, Ui};
+use cpui::{Bitmap, Color, IconName, Ui};
 use std::fs;
 
 enum PreviewState {
@@ -44,10 +44,23 @@ impl AboxCtx {
                         .m(4.0)
                         .gap(4.0)
                         .children(|ui| {
-                            let t = ui.theme();
-                            let green = t.with_accent(Color::hex(0x22c55e));
-                            ui.with_theme(green, |ui| {
-                                if ui.button("转换").small().primary().clicked() {
+                            let green_theme = ui.theme().with_accent(Color::hex(0x22c55e));
+                            ui.with_theme(green_theme, |ui| {
+                                let btn = ui
+                                    .button("")
+                                    .icon(IconName::Play)
+                                    .tooltip("transform")
+                                    .icon_only()
+                                    .small();
+                                let btn = if code_a.len() > 0 {
+                                    btn.primary()
+                                } else {
+                                    btn.disabled(true)
+                                };
+                                if btn.clicked() {
+                                    if code_a.len() <= 0 {
+                                        return;
+                                    }
                                     let code = code_a.clone();
                                     let fonts = FontConfig::from_dir(
                                         "/usr/share/fonts/truetype/maple-mono",
@@ -70,7 +83,14 @@ impl AboxCtx {
                                     };
                                 }
                             });
-                            if ui.button("清空").small().clicked() {
+                            if ui
+                                .button("")
+                                .icon(IconName::Trash)
+                                .tooltip("clear")
+                                .icon_only()
+                                .small()
+                                .clicked()
+                            {
                                 code_a.clear();
                                 code_b.clear();
                                 *preview = PreviewState::None;
@@ -90,9 +110,23 @@ impl AboxCtx {
                             let t = ui.theme();
                             let blue = t.with_accent(Color::hex(0x3b82f6));
                             ui.with_theme(blue, |ui| {
-                                let preview_btn = ui.button("预览").small().primary().response();
+                                let preview_btn = ui
+                                    .button("")
+                                    .icon(IconName::Image)
+                                    .tooltip("preview")
+                                    .icon_only()
+                                    .small()
+                                    .primary()
+                                    .response();
 
-                                if ui.button("保存").small().clicked() {
+                                if ui
+                                    .button("")
+                                    .icon(IconName::Save)
+                                    .tooltip("save")
+                                    .icon_only()
+                                    .small()
+                                    .clicked()
+                                {
                                     if code_b.is_empty() {
                                         *preview = PreviewState::Error(
                                             "SVG 内容为空，请先生成".to_string(),
