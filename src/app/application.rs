@@ -1,6 +1,6 @@
 use super::pages::{AboxCtx, AjsnCtx, AtblCtx};
 use super::preferences::AppPreferences;
-use cpui::{App, Ui, t};
+use cpui::{App, IconName, Ui, t};
 
 #[derive(Clone, Copy, PartialEq)]
 enum AsciiboxPage {
@@ -45,7 +45,7 @@ impl App for AsciiboxApp {
                     self.page = AsciiboxPage::AJsn;
                 }
                 ui.spacer();
-                if ui.button("").w_fill().clicked() {
+                if ui.button("").icon(IconName::Gear).w_fill().clicked() {
                     ui.open_dialog("preferences");
                 }
             });
@@ -64,7 +64,7 @@ impl App for AsciiboxApp {
         });
 
         ui.dialog("preferences")
-            .title(t!("app_language_title"))
+            .title(t!("app-language-title"))
             .children(|ui| {
                 self.preference.ui(ui);
             });

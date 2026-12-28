@@ -173,7 +173,6 @@ impl AppPreferences {
     pub fn ui(&mut self, ui: &mut Ui<'_>) {
         // 每次渲染时检查后台保存结果
         self.poll_save_result();
-        ui.text(t!(".app_title")).font_bold();
         ui.separator();
 
         let locales = [("zh-CN", "简体中文"), ("en-US", "English")];
