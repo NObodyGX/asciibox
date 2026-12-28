@@ -17,6 +17,10 @@ impl Default for AtblCtx {
 }
 
 impl AtblCtx {
+    pub fn name() -> &'static str {
+        "Table"
+    }
+
     pub fn ui(&mut self, ui: &mut Ui<'_>) {
         let code_a = &mut self.code_a;
         let code_b = &mut self.code_b;

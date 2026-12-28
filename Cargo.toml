@@ -5,6 +5,7 @@ edition = "2024"
 
 [dependencies]
 cpui = { version = "0.4.3", features = ["jpeg", "png", "i18n"] }
+jsonxf = "1.1.1"
 log = "0.4.35"
 resvg = "0.51.0"
 tempfile = "3.27.0"

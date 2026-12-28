@@ -1,16 +1,19 @@
-use super::pages::{AboxCtx, AtblCtx};
+use crate::app::application::AsciiboxPage::AJsn;
+
+use super::pages::{AboxCtx, AjsnCtx, AtblCtx};
 use cpui::{App, Ui};
 
 #[derive(Clone, Copy, PartialEq)]
 enum AsciiboxPage {
     Abox,
     Atbl,
-    Json,
+    AJsn,
 }
 
 pub struct AsciiboxApp {
     page: AsciiboxPage,
     abox: AboxCtx,
+    ajsn: AjsnCtx,
     atbl: AtblCtx,
     show_settings: bool,
 }
@@ -20,6 +23,7 @@ impl Default for AsciiboxApp {
         Self {
             page: AsciiboxPage::Abox,
             abox: AboxCtx::default(),
+            ajsn: AjsnCtx::default(),
             atbl: AtblCtx::default(),
             show_settings: false,
         }
@@ -30,15 +34,15 @@ impl App for AsciiboxApp {
     fn ui(&mut self, ui: &mut Ui<'_>) {
         ui.row().fill().items_stretch().children(|ui| {
             // ===== 左侧导航栏 =====
-            ui.column().w(120.0).h_fill().p(3).gap(4).children(|ui| {
-                if ui.button("Abox").w_fill().clicked() {
+            ui.column().w(80.0).h_fill().p(3).gap(4).children(|ui| {
+                if ui.button(AboxCtx::name()).w_fill().clicked() {
                     self.page = AsciiboxPage::Abox;
                 }
-                if ui.button("Table").w_fill().clicked() {
+                if ui.button(AtblCtx::name()).w_fill().clicked() {
                     self.page = AsciiboxPage::Atbl;
                 }
-                if ui.button("Json").w_fill().clicked() {
-                    self.page = AsciiboxPage::Json;
+                if ui.button(AjsnCtx::name()).w_fill().clicked() {
+                    self.page = AsciiboxPage::AJsn;
                 }
 
                 ui.spacer();
@@ -63,9 +67,8 @@ impl App for AsciiboxApp {
                     AsciiboxPage::Atbl => {
                         self.atbl.ui(ui);
                     }
-                    AsciiboxPage::Json => {
-                        ui.heading("设置");
-                        ui.text("这里是设置内容。");
+                    AsciiboxPage::AJsn => {
+                        self.ajsn.ui(ui);
                     }
                 });
         });
