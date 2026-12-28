@@ -1,6 +1,5 @@
-use crate::app::application::AsciiboxPage::AJsn;
-
 use super::pages::{AboxCtx, AjsnCtx, AtblCtx};
+use super::preferences::AppPreferences;
 use cpui::{App, Ui};
 
 #[derive(Clone, Copy, PartialEq)]
@@ -15,7 +14,7 @@ pub struct AsciiboxApp {
     abox: AboxCtx,
     ajsn: AjsnCtx,
     atbl: AtblCtx,
-    show_settings: bool,
+    pub preference: AppPreferences,
 }
 
 impl Default for AsciiboxApp {
@@ -25,7 +24,7 @@ impl Default for AsciiboxApp {
             abox: AboxCtx::default(),
             ajsn: AjsnCtx::default(),
             atbl: AtblCtx::default(),
-            show_settings: false,
+            preference: AppPreferences::load_default(),
         }
     }
 }
@@ -48,7 +47,7 @@ impl App for AsciiboxApp {
                 ui.spacer();
 
                 if ui.button("设置").w_fill().clicked() {
-                    self.show_settings = true; // 打开设置弹窗
+                    ui.open_dialog("preferences");
                 }
             });
 
@@ -61,16 +60,12 @@ impl App for AsciiboxApp {
                 .h_fill()
                 .p(3)
                 .children(|ui| match self.page {
-                    AsciiboxPage::Abox => {
-                        self.abox.ui(ui);
-                    }
-                    AsciiboxPage::Atbl => {
-                        self.atbl.ui(ui);
-                    }
-                    AsciiboxPage::AJsn => {
-                        self.ajsn.ui(ui);
-                    }
+                    AsciiboxPage::Abox => self.abox.ui(ui),
+                    AsciiboxPage::Atbl => self.atbl.ui(ui),
+                    AsciiboxPage::AJsn => self.ajsn.ui(ui),
                 });
         });
+
+        self.preference.ui(ui);
     }
 }

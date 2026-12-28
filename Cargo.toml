@@ -5,18 +5,20 @@ edition = "2024"
 
 [dependencies]
 cpui = { version = "0.4.3", features = ["jpeg", "png", "i18n"] }
+dirs = "7.0.0"
+fluent-static = "0.6.0"
 jsonxf = "1.1.1"
 log = "0.4.35"
 resvg = "0.51.0"
 tempfile = "3.27.0"
+toml = "1.2.3"
 
 [profile.release]
 strip = true        # 剥离调试符号，通常能减 40%-60%
 lto = true          # 链接时优化，跨 crate 消除死代码
 codegen-units = 1   # 单编译单元，优化更彻底
 panic = "abort"     # 去掉 unwind 表，体积再减一点
-opt-level = "z"     # 优先优化体积而非速度
-
+opt-level = 3     # 优先优化体积而非速度
 
 [profile.dev.package."*"]
 opt-level = 2
