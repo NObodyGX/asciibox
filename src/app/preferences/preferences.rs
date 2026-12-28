@@ -1,3 +1,4 @@
+use super::super::Messages;
 use cpui::Ui;
 use std::fs;
 use std::path::PathBuf;
@@ -171,39 +172,33 @@ impl AppPreferences {
     }
 
     /// 渲染设置界面
-    pub fn ui(&mut self, ui: &mut Ui<'_>) {
+    pub fn ui(&mut self, ui: &mut Ui<'_>, messages: &Messages) {
         // 每次渲染时检查后台保存结果
         self.poll_save_result();
+        ui.text(messages.app_title()).font_bold();
+        ui.separator();
 
-        ui.dialog("preferences").title("设置").children(|ui| {
-            ui.text("语言 / Language").font_bold();
-            ui.separator();
-
-            let locales = [("zh-CN", "简体中文"), ("en-US", "English")];
-            for (code, display_name) in &locales {
-                let label = if self.locale == *code {
-                    format!("✓ {}", display_name)
-                } else {
-                    display_name.to_string()
-                };
-                if ui.button(&label).w_fill().clicked() {
-                    self.locale = code.to_string();
-                }
+        let locales = [("zh-CN", "简体中文"), ("en-US", "English")];
+        for (code, display_name) in &locales {
+            let label = if self.locale == *code {
+                format!("✓ {}", display_name)
+            } else {
+                display_name.to_string()
+            };
+            if ui.button(&label).w_fill().clicked() {
+                self.locale = code.to_string();
             }
+        }
 
-            ui.separator();
-            ui.checkbox(&mut self.show_line_numbers, "显示行号");
+        ui.separator();
+        ui.checkbox(&mut self.show_line_numbers, messages.show_line_number());
 
-            ui.row().w_fill().gap(8).justify_end().children(|ui| {
-                if ui.button("关闭").outline().clicked() {
-                    // 修复：调用异步保存方法，避免阻塞 UI
-
-                    self.spawn_save();
-
-                    // 修复：关闭的 ID 必须与打开时的 ID 一致 ("preferences")
-                    ui.close_dialog("preferences");
-                }
-            });
+        ui.row().w_fill().gap(8).justify_end().children(|ui| {
+            if ui.button("关闭").outline().clicked() {
+                // 调用异步保存方法，防止阻塞
+                self.spawn_save();
+                ui.close_dialog("preferences");
+            }
         });
     }
 }

@@ -1,4 +1,6 @@
-app-title = My App
+app-title = Asciibox
+show-line-number = Show line number
+app-language-title = Language
 greeting = Hello, {$name}!
 file-menu = File
 edit-menu = Edit

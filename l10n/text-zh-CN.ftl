@@ -1,4 +1,6 @@
-app-title = 我的应用
+app-title = Asciibox
+show-line-number = 显示行号
+app-language-title = 语言
 greeting = 你好，{$name}！
 file-menu = 文件
 edit-menu = 编辑
