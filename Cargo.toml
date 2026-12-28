@@ -6,10 +6,8 @@ edition = "2024"
 [dependencies]
 cpui = { version = "0.4.3", features = ["jpeg", "png", "i18n"] }
 log = "0.4.35"
-regex = "1.13.2"
 resvg = "0.51.0"
 tempfile = "3.27.0"
-toml = "1.2.3"
 
 [profile.release]
 strip = true        # 剥离调试符号，通常能减 40%-60%

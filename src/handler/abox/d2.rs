@@ -1,4 +1,5 @@
 use std::fs;
+use std::io::Read;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -23,6 +24,47 @@ impl FontConfig {
             semibold: dir.join("MapleMono_NF_CN_SemiBold.ttf"),
         }
     }
+}
+
+pub fn d2_to_svg_bytes(
+    code: &str,
+    fonts: Option<&FontConfig>,
+) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
+    let mut cmd = Command::new("d2");
+    cmd.arg("-");
+    if let Some(f) = fonts {
+        for path in [&f.regular, &f.bold, &f.italic, &f.semibold] {
+            if !path.exists() {
+                return Err(format!("字体文件不存在: {}", path.display()).into());
+            }
+        }
+        cmd.arg(format!("--font-regular={}", f.regular.display()));
+        cmd.arg(format!("--font-bold={}", f.bold.display()));
+        cmd.arg(format!("--font-italic={}", f.italic.display()));
+        cmd.arg(format!("--font-semibold={}", f.semibold.display()));
+    }
+    // 输出目标用 "-" 表示 stdout，d2 会直接输出 SVG 内容
+    cmd.arg("-").stdin(Stdio::piped()).stdout(Stdio::piped());
+    let mut child = cmd.spawn()?;
+    // 写入 stdin
+    child
+        .stdin
+        .as_mut()
+        .ok_or("无法打开子进程 stdin")?
+        .write_all(code.as_bytes())?;
+    drop(child.stdin.take()); // 关闭 stdin，通知 d2 输入结束
+    // 读取 stdout
+    let mut output = Vec::new();
+    child
+        .stdout
+        .as_mut()
+        .ok_or("无法打开子进程 stdout")?
+        .read_to_end(&mut output)?;
+    let status = child.wait()?;
+    if !status.success() {
+        return Err(format!("d2 渲染失败，退出状态: {status}").into());
+    }
+    Ok(output)
 }
 
 /// 将 D2 代码渲染为 PNG 字节流（内存中返回，不落盘）
