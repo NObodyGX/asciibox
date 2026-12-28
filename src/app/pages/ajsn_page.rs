@@ -17,10 +17,6 @@ impl Default for AjsnCtx {
 }
 
 impl AjsnCtx {
-    pub fn name() -> &'static str {
-        "Json"
-    }
-
     pub fn ui(&mut self, ui: &mut Ui<'_>) {
         let code_a = &mut self.code_a;
         let code_b = &mut self.code_b;

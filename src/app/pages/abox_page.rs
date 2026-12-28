@@ -27,10 +27,6 @@ impl Default for AboxCtx {
 }
 
 impl AboxCtx {
-    pub fn name() -> &'static str {
-        "Abox"
-    }
-
     pub fn ui(&mut self, ui: &mut Ui<'_>) {
         let code_a = &mut self.code_a;
         let code_b = &mut self.code_b;

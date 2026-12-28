@@ -2,16 +2,29 @@ pub mod app;
 pub mod handler;
 pub mod utils;
 
-use app::{AsciiboxApp, Messages};
-use cpui::{FontSpec, Options};
-use fluent_static::MessageBundle;
+use app::AsciiboxApp;
+use cpui::{FontSpec, Options, t};
+
+use cpui::i18n::Translations;
+
+fn translations() -> Translations {
+    Translations::new()
+        .add("en-US", include_str!("../l10n/app-en-US.ftl"))
+        .add("zh-CN", include_str!("../l10n/app-zh-CN.ftl"))
+}
 
 fn main() -> Result<(), cpui::Error> {
+    translations().install();
+
     let app = AsciiboxApp::default();
-    println!("locale: {}", app.preference.locale);
-    let messages = Messages::get(&app.preference.locale).unwrap_or_default();
+    let locale = match app.preference.locale.as_str() {
+        "zh-CN" => "zh-CN",
+        "en-US" => "en-US",
+        _ => "en-US",
+    };
+    cpui::i18n::set_language(locale);
     cpui::run(
-        Options::new(messages.app_title().to_string())
+        Options::new(t!("app-title").to_string())
             .size(1200, 600)
             .min_size(300, 200)
             .mono_font(FontSpec::Name("LXGW WenKai Mono".into()))

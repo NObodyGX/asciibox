@@ -1,5 +1,4 @@
-use super::super::Messages;
-use cpui::Ui;
+use cpui::{Ui, t};
 use std::fs;
 use std::path::PathBuf;
 use std::sync::mpsc::{self, Receiver, Sender};
@@ -100,7 +99,6 @@ impl AppPreferences {
 
         let mut preference = Self::default();
         if let Some(v) = root.get("locale").and_then(|v| v.as_str()) {
-            println!("bbbb");
             preference.locale = v.to_string();
         }
         if let Some(v) = root.get("theme").and_then(|v| v.as_str()) {
@@ -172,10 +170,10 @@ impl AppPreferences {
     }
 
     /// 渲染设置界面
-    pub fn ui(&mut self, ui: &mut Ui<'_>, messages: &Messages) {
+    pub fn ui(&mut self, ui: &mut Ui<'_>) {
         // 每次渲染时检查后台保存结果
         self.poll_save_result();
-        ui.text(messages.app_title()).font_bold();
+        ui.text(t!(".app_title")).font_bold();
         ui.separator();
 
         let locales = [("zh-CN", "简体中文"), ("en-US", "English")];
@@ -187,11 +185,12 @@ impl AppPreferences {
             };
             if ui.button(&label).w_fill().clicked() {
                 self.locale = code.to_string();
+                ui.set_language(code);
             }
         }
 
         ui.separator();
-        ui.checkbox(&mut self.show_line_numbers, messages.show_line_number());
+        ui.checkbox(&mut self.show_line_numbers, t!("show-line-number"));
 
         ui.row().w_fill().gap(8).justify_end().children(|ui| {
             if ui.button("关闭").outline().clicked() {
