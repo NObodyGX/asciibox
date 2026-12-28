@@ -9,8 +9,8 @@ use cpui::i18n::Translations;
 
 fn translations() -> Translations {
     Translations::new()
-        .add("en-US", include_str!("../l10n/app-en-US.ftl"))
-        .add("zh-CN", include_str!("../l10n/app-zh-CN.ftl"))
+        .add("en-US", include_str!("../data/l10n/app-en-US.ftl"))
+        .add("zh-CN", include_str!("../data/l10n/app-zh-CN.ftl"))
 }
 
 fn main() -> Result<(), cpui::Error> {

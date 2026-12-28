@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Asciibox
+Comment=A Simple Ascii Art Tools
+Exec=/usr/local/bin/asciibox
+Icon=asciibox
+Terminal=false
+Categories=Utility;Development;
+NoDisplay=false
+# 是否支持多窗口（影响任务栏分组行为）
+StartupWMClass=asciibox
