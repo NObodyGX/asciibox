@@ -15,10 +15,15 @@ pub struct AsciiboxApp {
     ajsn: AjsnCtx,
     atbl: AtblCtx,
     pub preference: AppPreferences,
+    clipboard: Option<arboard::Clipboard>,
 }
 
 impl Default for AsciiboxApp {
     fn default() -> Self {
+        let clipboard = match arboard::Clipboard::new() {
+            Ok(p) => Some(p),
+            Err(e) => None,
+        };
         let preference = AppPreferences::load_default();
         Self {
             page: AsciiboxPage::Abox,
@@ -26,6 +31,7 @@ impl Default for AsciiboxApp {
             ajsn: AjsnCtx::default(),
             atbl: AtblCtx::default(),
             preference: preference,
+            clipboard: clipboard,
         }
     }
 }
@@ -57,9 +63,9 @@ impl App for AsciiboxApp {
                 .h_fill()
                 .p(3)
                 .children(|ui| match self.page {
-                    AsciiboxPage::Abox => self.abox.ui(ui),
+                    AsciiboxPage::Abox => self.abox.ui(ui, self.clipboard.as_mut()),
                     AsciiboxPage::Atbl => self.atbl.ui(ui),
-                    AsciiboxPage::AJsn => self.ajsn.ui(ui),
+                    AsciiboxPage::AJsn => self.ajsn.ui(ui, self.clipboard.as_mut()),
                 });
         });
 

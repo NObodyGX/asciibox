@@ -1,5 +1,5 @@
 use crate::handler::abox::{FontConfig, d2_to_png_bytes, d2_to_svg_bytes};
-use cpui::{Bitmap, Color, IconName, Ui};
+use cpui::{Bitmap, Color, IconName, Ui, t};
 use std::fs;
 
 enum PreviewState {
@@ -27,10 +27,11 @@ impl Default for AboxCtx {
 }
 
 impl AboxCtx {
-    pub fn ui(&mut self, ui: &mut Ui<'_>) {
+    pub fn ui(&mut self, ui: &mut Ui<'_>, clipboard: Option<&mut arboard::Clipboard>) {
         let code_a = &mut self.code_a;
         let code_b = &mut self.code_b;
         let preview = &mut self.preview;
+        let mut paste_requested = false;
 
         ui.resizable(&mut self.split_size)
             .min(200.0)
@@ -94,6 +95,16 @@ impl AboxCtx {
                                 code_a.clear();
                                 code_b.clear();
                                 *preview = PreviewState::None;
+                            }
+                            if ui
+                                .button("")
+                                .icon(IconName::UploadLine)
+                                .tooltip(t!("paste"))
+                                .icon_only()
+                                .small()
+                                .clicked()
+                            {
+                                paste_requested = true;
                             }
                         });
                 });
@@ -166,5 +177,13 @@ impl AboxCtx {
                         });
                 });
             });
+        if let Some(clip) = clipboard {
+            if paste_requested {
+                match clip.get_text() {
+                    Ok(msg) => self.code_a = msg,
+                    Err(e) => eprintln!("error: {e}"),
+                }
+            }
+        }
     }
 }
